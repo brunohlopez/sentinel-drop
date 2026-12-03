@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sentinel Drop</title>
+<meta name="description" content="Drop anywhere on Earth and explore live Sentinel-2 L2A imagery: band composites, spectral indices, a 12-band spectral probe, pass-by-pass GIFs and a guess-the-place game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Barlow+Semi+Condensed:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ol@10.7.2/ol.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+  <aside id="panel">
+    <header class="brand">
+      <svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true"><circle cx="19" cy="19" r="9.5" fill="none" stroke="#27333e" stroke-width="1.5"/><ellipse cx="19" cy="19" rx="17" ry="6.2" fill="none" stroke="#5f6b77" stroke-width="1.2" transform="rotate(-32 19 19)"/><circle cx="19" cy="19" r="2.6" fill="#ffb547"/><rect x="29.2" y="6.2" width="5" height="3.2" fill="#e7e4db" transform="rotate(-32 31.7 7.8)"/></svg>
+      <div><h1>Sentinel Drop</h1><p>Sentinel-2 L2A, read straight from the open archive</p></div>
+    </header>
+
+    <section id="place">
+      <p class="kicker" id="place-kicker">Finding a place to land</p>
+      <h2 id="place-name">&nbsp;</h2>
+      <p id="place-region">&nbsp;</p>
+      <p id="place-blurb"></p>
+      <button class="btn link" id="try-mode" hidden></button>
+      <div id="guess-box" hidden>
+        <p id="guess-text"></p>
+        <div class="row"><button class="btn small" id="btn-reveal">Reveal</button></div>
+      </div>
+      <div class="row">
+        <button class="btn primary" id="btn-drop">Drop me somewhere</button>
+        <button class="btn" id="btn-wild" title="A random point on land, anywhere">Wild drop</button>
+      </div>
+      <form id="goto" autocomplete="off">
+        <input id="goto-input" aria-label="Go to latitude, longitude" placeholder="lat, lon   e.g. 37.77, -122.42">
+        <button class="btn" type="submit">Go</button>
+      </form>
+      <label class="switch"><input type="checkbox" id="guess-toggle"><span>Guess first. Hide the location on the next drop until I place a guess on the corner map.</span></label>
+    </section>
+
+    <section id="pass">
+      <h3>Passes <small id="pass-note"></small></h3>
+      <div id="dates"></div>
+      <div class="row" id="gif-row" hidden>
+        <button class="btn small" id="gif-view" title="Animate every listed pass over the area on screen">GIF of this view</button>
+        <button class="btn small" id="gif-full" title="Animate every listed pass over the whole 110 km scene">GIF of full scene</button>
+      </div>
+      <p class="hint" id="gif-note" hidden>Plays every pass above, oldest first, in the current view and stretch.</p>
+    </section>
+
+    <section id="view">
+      <h3>View</h3>
+      <div class="group"><span>Band composites</span><div class="chips" id="chips-rgb"></div></div>
+      <div class="group"><span>Indices and classes</span><div class="chips" id="chips-idx"></div></div>
+      <p id="mode-note"></p>
+      <div class="group"><span>MSI bands by wavelength (nm). Click one to view it alone.</span><div id="bands"></div></div>
+      <div id="recipe"></div>
+    </section>
+
+    <section id="stretch">
+      <h3>Stretch <button class="btn small" id="btn-auto" aria-pressed="true" title="Fit the stretch to what is on screen">Auto</button></h3>
+      <div id="sliders">
+        <label class="slider">Black point<input type="range" id="s-lo" min="0" max="0.5" step="0.005" value="0"><output id="o-lo"></output></label>
+        <label class="slider">White point<input type="range" id="s-hi" min="0.04" max="1.3" step="0.005" value="0.3"><output id="o-hi"></output></label>
+        <label class="slider">Gamma<input type="range" id="s-ga" min="0.5" max="3" step="0.05" value="1.5"><output id="o-ga"></output></label>
+      </div>
+      <div id="legend" hidden></div>
+    </section>
+
+    <section id="probe">
+      <h3>Spectral probe <small>reflectance vs nm</small></h3>
+      <svg id="chart" viewBox="0 0 312 184" role="img" aria-label="Reflectance by wavelength for sampled pixels"></svg>
+      <ul id="pins"></ul>
+      <p class="hint" id="probe-hint">Click the image to read one pixel across all twelve bands. Up to three samples stay pinned for comparison.</p>
+    </section>
+
+    <section id="scene">
+      <h3>Scene</h3>
+      <dl id="scene-dl"></dl>
+      <div id="cover"></div>
+      <div id="cover-key"></div>
+    </section>
+
+    <footer>
+      <span>Contains modified Copernicus Sentinel data, served as cloud-optimized GeoTIFFs by Earth Search (Element 84) on AWS Open Data.</span>
+      <span>Corner map: Sentinel-2 cloudless by EOX (s2maps.eu). Borders: Natural Earth.</span>
+    </footer>
+  </aside>
+
+  <main id="stage">
+    <div id="map"></div>
+    <div id="load"></div>
+    <div id="status" hidden></div>
+    <div id="keys"><kbd>Space</kbd> new drop &nbsp; <kbd>1</kbd>–<kbd>7</kbd> composites &nbsp; <kbd>[</kbd> <kbd>]</kbd> passes</div>
+    <div id="readout" hidden></div>
+    <div id="mini">
+      <div id="mini-map"></div>
+      <div id="mini-bar"><span id="mini-label"></span><span class="btns"><button id="mini-follow" aria-pressed="true" title="Zoom the locator with the main map" aria-label="Zoom the locator with the main map">◎</button><button id="mini-size" title="Enlarge the locator map" aria-label="Enlarge the locator map">⤢</button></span></div>
+    </div>
+    <div id="toasts"></div>
+    <div id="gif-modal" hidden>
+      <div class="gif-card" role="dialog" aria-label="Animated passes">
+        <img id="gif-img" alt="Animation of the listed passes">
+        <p id="gif-info"></p>
+        <div class="row"><a class="btn primary" id="gif-save" download>Save GIF</a><button class="btn" id="gif-close">Close</button></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/ol@10.7.2/dist/ol.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/geotiff@2.1.3/dist-browser/geotiff.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
