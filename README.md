@@ -10,15 +10,15 @@ Where [Sentinel Flyover](https://github.com/brunohlopez/sentinel-flyover) is a l
 
 ## Features
 
-- **Drops**: ~90 curated places (volcanoes, deltas, glaciers, mines, solar parks, cities), each with a note on what to look for and the view that shows it best. There's also a **wild drop** to a random point on land, typed `lat, lon` coordinates, or a click on the corner map.
+- **Drops**: ~90 curated places (volcanoes, deltas, glaciers, mines, solar parks, cities), each with a note on what to look for and the view that shows it best. There's also **Random land** for a random point, typed `lat, lon` coordinates, or a click on the locator map.
 - **Passes**: up to ten recent clear passes over the spot from the last 18 months, newest first, with cloud cover for each. Step through them with `[` and `]`.
 - **Views**: seven band composites, six spectral indices (NDVI, NDWI, NDMI, NBR, NDBI, NDSI) and the Sen2Cor scene classification. Click any of the 12 MSI bands to see it alone, or build your own RGB mix channel by channel.
 - **Stretch**: automatic, fitted to what is on screen, or set by hand with black point, white point and gamma.
-- **Spectral probe**: click the image to read one pixel across all twelve bands and plot reflectance against wavelength. Up to three samples stay pinned for comparison.
+- **Pixel spectrum**: click the image to read one pixel across all twelve bands and plot reflectance against wavelength. Up to three samples stay pinned for comparison.
 - **Pass GIFs**: animate every listed pass, oldest first, over the current view or the whole 110 km scene, with the date burned into each frame.
 - **Scene details**: acquisition time (with local solar time), satellite, MGRS tile, sun angle, processing baseline, and the land-cover mix (vegetation, bare, water, snow, cloud).
-- **Guess first**: hide the location on the next drop, read the landscape, place a guess on the corner map, then reveal how many kilometres off you were.
-- **Corner locator**: follows the main view, can be enlarged, and lets you drop anywhere new.
+- **Guess the next place**: the name stays hidden until a guess is set on the locator map, then the distance is shown.
+- **Locator map**: follows the main view, can be enlarged, and lets you drop anywhere new.
 
 ## Running it
 
@@ -35,17 +35,18 @@ Start at a specific spot by adding coordinates to the URL hash, e.g. `index.html
 
 | Key | Action |
 |---|---|
-| `Space` | New drop |
+| `Space` | New place |
 | `1`–`7` | Band composites |
 | `[` `]` | Older / newer pass |
 | Click the image | Pin a spectral sample |
-| Click the corner map | Fly there, or drop somewhere new |
+| Click the locator map | Fly there, or drop somewhere new |
 
 ## How it works
 
 ```
 index.html   # panel and stage layout
-styles.css   # theme
+styles.css   # theme (shared look with Sentinel Flyover and AVIRIS Flyover)
+fonts/       # Jost, self-hosted (SIL Open Font License)
 app.js       # everything else
 ```
 
@@ -58,4 +59,4 @@ app.js       # everything else
 
 - Contains modified **Copernicus Sentinel** data, processed by ESA.
 - Scene search: Element84 Earth Search; imagery hosted on the AWS Open Data registry.
-- Corner map: Sentinel-2 cloudless by EOX IT Services GmbH ([s2maps.eu](https://s2maps.eu)), CC BY-NC-SA 4.0. Borders: Natural Earth via [world-atlas](https://github.com/topojson/world-atlas).
+- Locator map: Sentinel-2 cloudless by EOX IT Services GmbH ([s2maps.eu](https://s2maps.eu)), CC BY-NC-SA 4.0. Borders: Natural Earth via [world-atlas](https://github.com/topojson/world-atlas).

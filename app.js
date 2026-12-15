@@ -25,20 +25,20 @@ const BANDS = [
   { id: 'B07', key: 'rededge3', nm: 783,  w: 20,  res: 20, name: 'Red edge 3',      c: '#a53a78' },
   { id: 'B08', key: 'nir',      nm: 833,  w: 115, res: 10, name: 'Near infrared',   c: '#8a4288' },
   { id: 'B8A', key: 'nir08',    nm: 865,  w: 20,  res: 20, name: 'Narrow NIR',      c: '#774993' },
-  { id: 'B09', key: 'nir09',    nm: 945,  w: 20,  res: 60, name: 'Water vapour',    c: '#66519b' },
+  { id: 'B09', key: 'nir09',    nm: 945,  w: 20,  res: 60, name: 'Water vapor',     c: '#66519b' },
   { id: 'B11', key: 'swir16',   nm: 1614, w: 90,  res: 20, name: 'Shortwave IR 1',  c: '#9a9183' },
   { id: 'B12', key: 'swir22',   nm: 2202, w: 180, res: 20, name: 'Shortwave IR 2',  c: '#b8ad9a' },
 ];
 const BAND = Object.fromEntries(BANDS.map(b => [b.id, b]));
 
 const MODES = [
-  { id: 'true',  kind: 'rgb', name: 'True color',     bands: ['B04', 'B03', 'B02'], note: 'Red, green and blue as your eye would see them from orbit.' },
+  { id: 'true',  kind: 'rgb', name: 'True color',     bands: ['B04', 'B03', 'B02'], note: 'Red, green and blue, close to what the eye would see from orbit.' },
   { id: 'cir',   kind: 'rgb', name: 'Color infrared', bands: ['B08', 'B04', 'B03'], note: 'Healthy plants reflect near infrared strongly, so vegetation shows red. Water goes almost black.' },
-  { id: 'swir',  kind: 'rgb', name: 'Shortwave IR',   bands: ['B12', 'B8A', 'B04'], note: 'Sees through haze and thin smoke. Burn scars and hot lava glow, snow and ice turn blue.' },
+  { id: 'swir',  kind: 'rgb', name: 'Shortwave IR',   bands: ['B12', 'B8A', 'B04'], note: 'Sees through haze and thin smoke. Burn scars and hot lava show bright, snow and ice turn blue.' },
   { id: 'agri',  kind: 'rgb', name: 'Agriculture',    bands: ['B11', 'B08', 'B02'], note: 'Growing crops in bright green, bare or harvested fields in magenta and brown.' },
   { id: 'geo',   kind: 'rgb', name: 'Geology',        bands: ['B12', 'B11', 'B02'], note: 'Rock and soil types separate by how they reflect shortwave infrared.' },
-  { id: 'urban', kind: 'rgb', name: 'Urban',          bands: ['B12', 'B11', 'B04'], note: 'Built surfaces in white, grey and purple against green vegetation.' },
-  { id: 'lw',    kind: 'rgb', name: 'Land / water',   bands: ['B8A', 'B11', 'B04'], note: 'Water absorbs infrared and drops to deep blue and black, land stays orange and green.' },
+  { id: 'urban', kind: 'rgb', name: 'Urban',          bands: ['B12', 'B11', 'B04'], note: 'Built surfaces in white, gray and purple against green vegetation.' },
+  { id: 'lw',    kind: 'rgb', name: 'Land and water',   bands: ['B8A', 'B11', 'B04'], note: 'Water absorbs infrared and drops to deep blue and black, land stays orange and green.' },
   { id: 'ndvi', kind: 'index', name: 'NDVI', a: 'B08', b: 'B04', note: 'Vegetation greenness. Dense healthy canopy sits above 0.6, bare ground near 0.1, water below 0.',
     ramp: [[-0.3, '#1b3a5c'], [0, '#c9b891'], [0.15, '#e8dba0'], [0.3, '#b7d168'], [0.5, '#5dab3a'], [0.7, '#237a2c'], [0.9, '#0b4a1e']] },
   { id: 'ndwi', kind: 'index', name: 'NDWI', a: 'B03', b: 'B08', note: 'Open water. Values above 0 are water surfaces, land is negative.',
@@ -64,25 +64,25 @@ const SCL = [
 
 /* name, region, lat, lon, opening resolution (m per pixel), suggested view, what to look for */
 const PLACES = [
-  ['Richat Structure', 'Mauritania', 21.124, -11.402, 45, 'geo', 'A 40 km eroded dome in the Sahara. Geology view pulls its concentric rock rings apart.'],
-  ['Okavango Delta', 'Botswana', -19.35, 22.9, 40, 'cir', 'A river that ends in the Kalahari sand instead of the sea. Color infrared shows how far the flood reaches.'],
+  ['Richat Structure', 'Mauritania', 21.124, -11.402, 45, 'geo', 'A 40 km eroded dome in the Sahara. The geology view separates its concentric rings of rock.'],
+  ['Okavango Delta', 'Botswana', -19.35, 22.9, 40, 'cir', 'A river that ends inland, in the Kalahari. Color infrared shows how far the flood reaches.'],
   ['Sundarbans', 'Bangladesh and India', 21.95, 89.2, 30, 'cir', 'The largest mangrove forest on Earth, cut into islands by tidal channels.'],
   ['Palm Jumeirah', 'Dubai, United Arab Emirates', 25.118, 55.134, 12, 'true', 'An artificial archipelago built from dredged sand, with the breakwater crescent around it.'],
   ['Venice Lagoon', 'Italy', 45.43, 12.33, 15, 'true', 'The city sits mid-lagoon. Look for dredged shipping channels and the barrier islands.'],
   ['Salar de Uyuni', 'Bolivia', -20.2, -67.6, 60, 'swir', 'The largest salt flat on Earth. In shortwave infrared, wet salt turns dark.'],
   ['Salar de Atacama', 'Chile', -23.52, -68.35, 20, 'true', 'Lithium brine evaporation ponds in turquoise and yellow, laid out on the salt crust.'],
-  ['Grand Canyon', 'Arizona, United States', 36.1, -112.1, 25, 'geo', 'A mile of layered rock exposed by the Colorado River. Geology view separates the strata.'],
+  ['Grand Canyon', 'Arizona, United States', 36.1, -112.1, 25, 'geo', 'Layered rock cut by the Colorado River, about 1.6 km deep. The geology view separates the strata.'],
   ['Garden City pivots', 'Kansas, United States', 37.87, -100.95, 20, 'agri', 'Each circle is one field watered by a rotating center-pivot arm.'],
   ['Wadi As-Sirhan', 'Saudi Arabia', 30.09, 38.27, 30, 'cir', 'Desert farms running on fossil groundwater. Crops glow red in color infrared.'],
   ['Almería greenhouses', 'Spain', 36.76, -2.76, 20, 'true', 'Tens of thousands of hectares of plastic greenhouses, white from orbit.'],
   ['Mount Etna', 'Sicily, Italy', 37.751, 14.994, 20, 'swir', 'Europe’s most active volcano. Shortwave infrared picks out fresh lava flows and any hot vents.'],
   ['Kīlauea', 'Hawai‘i, United States', 19.41, -155.28, 20, 'swir', 'A shield volcano with a summit caldera. Young lava is dark and bare, older flows are greening.'],
-  ['Cairo and the Nile Delta', 'Egypt', 30.05, 31.23, 30, 'ndvi', 'Irrigated green stops dead at the desert edge. NDVI makes the line exact.'],
+  ['Cairo and the Nile Delta', 'Egypt', 30.05, 31.23, 30, 'ndvi', 'Irrigated fields end in a sharp line at the desert edge, clearest in NDVI.'],
   ['Rondônia', 'Brazil', -10.0, -63.0, 30, 'cir', 'Fishbone clearings spread from roads into the Amazon forest.'],
   ['Meeting of Waters', 'Manaus, Brazil', -3.14, -59.9, 20, 'true', 'The dark Rio Negro and the sandy Solimões run side by side before they mix.'],
   ['Betsiboka Estuary', 'Madagascar', -15.85, 46.33, 25, 'true', 'Red sediment from eroded hillsides pours into Bombetoka Bay.'],
   ['Hardy Reef', 'Great Barrier Reef, Australia', -19.76, 149.22, 20, 'true', 'Coral platforms and the channels between them, seen through clear shallow water.'],
-  ['Exuma Cays', 'Bahamas', 24.2, -76.47, 25, 'true', 'Tidal currents sculpt white sand into ripples under turquoise water.'],
+  ['Exuma Cays', 'Bahamas', 24.2, -76.47, 25, 'true', 'White sand banks shaped by tidal currents, under clear shallow water.'],
   ['Aral Sea', 'Kazakhstan and Uzbekistan', 45.0, 58.6, 60, 'ndwi', 'The remains of what was the fourth-largest lake. NDWI outlines the water that is left.'],
   ['Dead Sea salt works', 'Israel and Jordan', 31.15, 35.45, 30, 'true', 'The southern basin is divided into evaporation pans for potash.'],
   ['Sossusvlei', 'Namibia', -24.73, 15.3, 25, 'true', 'Red star dunes more than 300 m tall around a white clay pan.'],
@@ -105,18 +105,18 @@ const PLACES = [
   ['Vatnajökull outlets', 'Iceland', 64.1, -16.4, 40, 'swir', 'Glacier tongues flow from the ice cap to the coast. Ice turns blue in shortwave infrared, cloud stays white.'],
   ['Perito Moreno Glacier', 'Argentina', -50.49, -73.1, 25, 'true', 'A glacier that ends in a lake and regularly dams one of its arms.'],
   ['Khumbu and Everest', 'Nepal', 27.98, 86.9, 25, 'swir', 'Debris-covered glaciers drain the highest peaks on Earth.'],
-  ['Malaspina Glacier', 'Alaska, United States', 59.92, -140.5, 50, 'true', 'A glacier that spreads onto the coastal plain, folding its moraines like marble.'],
+  ['Malaspina Glacier', 'Alaska, United States', 59.92, -140.5, 50, 'true', 'A glacier that spreads onto the coastal plain, with folded bands of moraine on its surface.'],
   ['Greenland ice margin', 'Kangerlussuaq, Greenland', 67.1, -50.0, 40, 'true', 'The edge of the ice sheet, with meltwater lakes and rivers in summer.'],
   ['Kati Thanda–Lake Eyre', 'South Australia', -28.6, 137.3, 60, 'true', 'A salt lake that fills only a few times a century.'],
   ['Uluru', 'Northern Territory, Australia', -25.345, 131.036, 15, 'geo', 'A single sandstone monolith in a plain of red sand and spinifex.'],
   ['Shark Bay', 'Western Australia', -25.95, 113.75, 50, 'true', 'Seagrass banks and shallow sills separate very salty lagoons.'],
   ['Mount Whaleback', 'Pilbara, Western Australia', -23.36, 119.67, 20, 'geo', 'One of the largest open-pit iron ore mines on Earth.'],
-  ['Chuquicamata', 'Chile', -22.29, -68.9, 20, 'geo', 'A copper pit more than 4 km long with waste dumps the size of towns.'],
+  ['Chuquicamata', 'Chile', -22.29, -68.9, 20, 'geo', 'A copper pit more than 4 km long, with waste dumps around it.'],
   ['Bingham Canyon Mine', 'Utah, United States', 40.523, -112.151, 15, 'true', 'A copper mine that has removed most of a mountain.'],
   ['Great Salt Lake causeway', 'Utah, United States', 41.22, -112.6, 40, 'true', 'A rail causeway splits the lake. The saltier north arm turns pink.'],
-  ['Colorado River Delta', 'Mexico', 31.8, -114.8, 40, 'true', 'Tidal channels branch like trees where the river rarely reaches the sea now.'],
+  ['Colorado River Delta', 'Mexico', 31.8, -114.8, 40, 'true', 'Branching tidal channels at the mouth of a river that now rarely reaches the sea.'],
   ['Three Gorges Dam', 'Hubei, China', 30.823, 111.003, 20, 'true', 'The largest hydroelectric dam by capacity, with its ship locks beside it.'],
-  ['Malé Atoll', 'Maldives', 4.25, 73.5, 30, 'true', 'Ring reefs and lagoons a metre or two above sea level.'],
+  ['Malé Atoll', 'Maldives', 4.25, 73.5, 30, 'true', 'Ring reefs and lagoons a meter or two above sea level.'],
   ['Bora Bora', 'French Polynesia', -16.5, -151.74, 15, 'true', 'An eroded volcano inside a lagoon and barrier reef.'],
   ['Sierra Negra', 'Galápagos, Ecuador', -0.83, -91.13, 30, 'swir', 'A broad shield volcano with one of the largest calderas in the islands.'],
   ['Dallol and the Danakil', 'Ethiopia', 14.24, 40.3, 25, 'geo', 'Salt flats and acid springs in one of the lowest, hottest places on land.'],
@@ -128,7 +128,7 @@ const PLACES = [
   ['Klyuchevskaya', 'Kamchatka, Russia', 56.06, 160.64, 40, 'swir', 'The tallest active volcano in Eurasia, surrounded by a cluster of others.'],
   ['Lake Urmia', 'Iran', 37.6, 45.5, 80, 'true', 'A shrinking salt lake crossed by a causeway. Its color shifts with salinity.'],
   ['Manicouagan Crater', 'Quebec, Canada', 51.4, -68.7, 90, 'true', 'An impact crater more than 200 million years old, now a ring-shaped reservoir.'],
-  ['Miami and the Everglades', 'Florida, United States', 25.77, -80.4, 30, 'cir', 'The city grid stops at a levee, with the Everglades on the other side.'],
+  ['Miami and the Everglades', 'Florida, United States', 25.77, -80.4, 30, 'cir', 'The city grid ends at a levee, with the Everglades on the other side.'],
   ['Lake Mead', 'Nevada, United States', 36.1, -114.6, 40, 'true', 'The reservoir behind Hoover Dam. A pale band on the shore marks how far it has dropped.'],
   ['Imperial Valley border', 'United States and Mexico', 32.66, -115.45, 30, 'ndvi', 'The border shows as a change in field size and pattern between Calexico and Mexicali.'],
   ['Rann of Kutch', 'Gujarat, India', 23.9, 70.0, 60, 'true', 'A seasonal salt marsh that floods in the monsoon and dries white.'],
@@ -140,7 +140,7 @@ const PLACES = [
   ['Mount Bromo', 'Java, Indonesia', -7.94, 112.95, 20, 'true', 'Young cones inside a much older caldera filled with a sea of sand.'],
   ['Lake Titicaca', 'Peru and Bolivia', -15.8, -69.5, 60, 'true', 'The highest large lake in the world, at 3,800 m.'],
   ['Torres del Paine', 'Chile', -51.0, -73.1, 30, 'true', 'Granite towers, glaciers and lakes in different shades of meltwater blue.'],
-  ['Cape Town', 'South Africa', -33.95, 18.45, 25, 'true', 'A city wrapped around Table Mountain, between two oceans.'],
+  ['Cape Town', 'South Africa', -33.95, 18.45, 25, 'true', 'The city around Table Mountain, on the Atlantic coast.'],
   ['Etosha Pan', 'Namibia', -18.8, 16.3, 80, 'true', 'A white salt pan 120 km long that briefly holds water after heavy rain.'],
   ['Victoria Falls', 'Zambia and Zimbabwe', -17.925, 25.857, 12, 'true', 'The Zambezi drops into a narrow gorge and zigzags away through older ones.'],
   ['Kilimanjaro', 'Tanzania', -3.07, 37.35, 30, 'cir', 'Rings of farmland, forest, moorland and bare rock climb to a shrinking ice cap.'],
@@ -149,8 +149,8 @@ const PLACES = [
   ['Bhadla Solar Park', 'Rajasthan, India', 27.54, 71.92, 20, 'true', 'One of the largest solar parks on Earth, in the Thar Desert.'],
   ['Carrizo Plain solar farms', 'California, United States', 35.38, -120.07, 20, 'true', 'Utility-scale solar arrays on a dry plain beside the San Andreas Fault.'],
   ['Ivanpah', 'California, United States', 35.557, -115.47, 12, 'true', 'Three fields of mirrors, each focused on a central tower.'],
-  ['Las Vegas', 'Nevada, United States', 36.12, -115.17, 20, 'urban', 'A city with a hard edge against the desert on every side.'],
-  ['Bosphorus', 'Istanbul, Türkiye', 41.05, 29.03, 20, 'true', 'The strait between two continents, bridged three times.'],
+  ['Las Vegas', 'Nevada, United States', 36.12, -115.17, 20, 'urban', 'A city surrounded by desert, with an abrupt edge on every side.'],
+  ['Bosphorus', 'Istanbul, Türkiye', 41.05, 29.03, 20, 'true', 'The strait between Europe and Asia, crossed by three bridges.'],
   ['Lake Natron', 'Tanzania', -2.42, 36.0, 40, 'true', 'A soda lake stained red by salt-loving microbes.'],
   ['Laguna Colorada', 'Bolivia', -22.2, -67.78, 20, 'true', 'A shallow red lake with white borax islands, high in the Andes.'],
   ['Mount St. Helens', 'Washington, United States', 46.2, -122.18, 25, 'cir', 'The 1980 blast zone still shows north of the crater as thinner vegetation.'],
@@ -171,13 +171,14 @@ function h(tag, attrs, ...kids) {
   return e;
 }
 const hexRgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
-const fmtLat = v => Math.abs(v).toFixed(4) + '°' + (v >= 0 ? 'N' : 'S');
-const fmtLon = v => Math.abs(v).toFixed(4) + '°' + (v >= 0 ? 'E' : 'W');
+const fmtLat = v => Math.abs(v).toFixed(4) + '° ' + (v >= 0 ? 'N' : 'S');
+const fmtLon = v => Math.abs(v).toFixed(4) + '° ' + (v >= 0 ? 'E' : 'W');
 const fmtLL = ll => fmtLat(ll[1]) + ' ' + fmtLon(ll[0]);
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const fmtDate = d => d.getUTCDate() + ' ' + MONTHS[d.getUTCMonth()] + ' ' + d.getUTCFullYear();
+const fmtTime = d => String(d.getUTCHours()).padStart(2, '0') + ':' + String(d.getUTCMinutes()).padStart(2, '0') + ' UTC';
 function toast(msg, ok) {
-  const t = h('div', { class: 'toast' + (ok ? ' ok' : ''), role: 'status' }, msg);
+  const t = h('div', { class: 'toast glass' + (ok ? ' ok' : ''), role: 'status' }, msg);
   $('#toasts').append(t);
   setTimeout(() => t.remove(), ok ? 3800 : 7000);
 }
@@ -185,7 +186,7 @@ function setStatus(msg) { const s = $('#status'); s.hidden = !msg; s.textContent
 
 if (!window.ol || !window.GeoTIFF) {
   document.getElementById('place-name').textContent = 'Map library did not load';
-  document.getElementById('place-blurb').textContent = 'This page pulls its map library and all imagery from the internet. Check the connection and reload.';
+  document.getElementById('place-blurb').textContent = 'The map library and the imagery both load from the internet. Check the connection and reload.';
   return;
 }
 
@@ -200,15 +201,17 @@ const S = {
   guess: { on: false, active: false, ll: null }, bag: [], follow: true,
   countries: null,
 };
-const PIN_COLORS = ['#ffb547', '#5ad1e6', '#f06ba8'];
+const PIN_COLORS = ['#ffd23f', '#8cc4ff', '#ff8fc7'];
+/* The panel covers the left of the picture on wide screens, so views are centred on the part that stays open. */
+const openPadding = () => [0, 0, 0, matchMedia('(max-width: 860px)').matches ? 0 : Math.round($('#panel').getBoundingClientRect().right)];
 
 /* ================= maps ================= */
 const pinSource = new ol.source.Vector();
 const pinLayer = new ol.layer.Vector({
   source: pinSource, zIndex: 10,
   style: {
-    'circle-radius': 9, 'circle-fill-color': ['get', 'color'], 'circle-stroke-color': '#0c1116', 'circle-stroke-width': 2,
-    'text-value': ['get', 'label'], 'text-font': '600 11px "JetBrains Mono", monospace', 'text-fill-color': '#0b0f13', 'text-offset-y': 1,
+    'circle-radius': 9, 'circle-fill-color': ['get', 'color'], 'circle-stroke-color': '#050817', 'circle-stroke-width': 2,
+    'text-value': ['get', 'label'], 'text-font': '600 12px Jost, sans-serif', 'text-fill-color': '#050817', 'text-offset-y': 1,
   },
 });
 const map = new ol.Map({
@@ -222,17 +225,17 @@ const markSource = new ol.source.Vector();
 const mini = new ol.Map({
   target: 'mini-map', controls: [],
   layers: [
-    new ol.layer.Vector({ source: landSource, style: { 'fill-color': '#22303a' } }),
+    new ol.layer.Vector({ source: landSource, style: { 'fill-color': '#1b2650' } }),
     new ol.layer.Tile({ source: new ol.source.XYZ({ url: CFG.miniTiles, maxZoom: 12, wrapX: true, transition: 150 }) }),
-    new ol.layer.Vector({ source: landSource, style: { 'stroke-color': 'rgba(231,228,219,.42)', 'stroke-width': 0.7 } }),
+    new ol.layer.Vector({ source: landSource, style: { 'stroke-color': 'rgba(243,246,255,.42)', 'stroke-width': 0.7 } }),
     new ol.layer.Vector({
       source: markSource,
       style: [
-        { filter: ['==', ['get', 'kind'], 'footprint'], style: { 'stroke-color': 'rgba(255,181,71,.85)', 'stroke-width': 1.2, 'fill-color': 'rgba(255,181,71,.08)' } },
+        { filter: ['==', ['get', 'kind'], 'footprint'], style: { 'stroke-color': 'rgba(140,196,255,.9)', 'stroke-width': 1.3, 'fill-color': 'rgba(140,196,255,.08)' } },
         { filter: ['==', ['get', 'kind'], 'viewbox'], style: { 'stroke-color': '#ffffff', 'stroke-width': 1.5, 'fill-color': 'rgba(255,255,255,.12)' } },
         { filter: ['==', ['get', 'kind'], 'line'], style: { 'stroke-color': '#ffffff', 'stroke-width': 1.5, 'stroke-line-dash': [5, 4] } },
-        { filter: ['==', ['get', 'kind'], 'here'], style: { 'circle-radius': 5, 'circle-fill-color': '#ffb547', 'circle-stroke-color': '#0c1116', 'circle-stroke-width': 2 } },
-        { filter: ['==', ['get', 'kind'], 'guess'], style: { 'circle-radius': 5, 'circle-fill-color': '#5ad1e6', 'circle-stroke-color': '#0c1116', 'circle-stroke-width': 2 } },
+        { filter: ['==', ['get', 'kind'], 'here'], style: { 'circle-radius': 5, 'circle-fill-color': '#4c9dff', 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 2 } },
+        { filter: ['==', ['get', 'kind'], 'guess'], style: { 'circle-radius': 5, 'circle-fill-color': '#ffd23f', 'circle-stroke-color': '#050817', 'circle-stroke-width': 2 } },
       ],
     }),
   ],
@@ -409,9 +412,8 @@ function randomLandPoint() {
 async function dropAt(lon, lat, place) {
   const token = ++S.dropToken;
   dropOverlay.setPosition(undefined);
-  setStatus('Searching the Sentinel-2 archive\u2026');
-  $('#place-kicker').textContent = 'Dropping in';
-  const giveUp = outcome => { if (token === S.dropToken) { setStatus(''); if (S.place) renderPlace(); } return token === S.dropToken ? outcome : 'stale'; };
+  setStatus('Searching the Sentinel-2 archive');
+    const giveUp = outcome => { if (token === S.dropToken) { setStatus(''); if (S.place) renderPlace(); } return token === S.dropToken ? outcome : 'stale'; };
   let items;
   try { items = await findScenes(lon, lat); }
   catch (e) {
@@ -434,7 +436,7 @@ async function dropCurated() {
     const p = nextPlace(), out = await dropAt(p.lon, p.lat, p);
     if (out !== 'none') return;
   }
-  toast('No clear pass found over the last three places tried. Try another drop.');
+  toast('The last three places tried had no clear pass. Try another.');
 }
 async function dropWild() {
   for (let i = 0; i < 6; i++) {
@@ -479,7 +481,7 @@ function showScene(item, fly) {
     const view = new ol.View({
       projection: proj, center: target, resolution: fly ? Math.min(res * 5, 150) : res,
       extent: [ext[0] - pad, ext[1] - pad, ext[2] + pad, ext[3] + pad], constrainOnlyCenter: true,
-      minResolution: 1.25, maxResolution: 260, enableRotation: false,
+      minResolution: 1.25, maxResolution: 260, enableRotation: false, padding: openPadding(),
     });
     map.setView(view);
     view.on(['change:center', 'change:resolution'], scheduleViewbox);
@@ -496,7 +498,7 @@ function clearImagery() {
 
 /* What the current mode needs: which bands, and how to color them. */
 function currentSpec() {
-  if (S.modeId === 'custom') return { kind: 'rgb', bands: S.custom, name: 'Custom' };
+  if (S.modeId === 'custom') return { kind: 'rgb', bands: S.custom, name: 'Custom composite' };
   if (S.modeId === 'single') return { kind: 'gray', bands: [S.single], name: S.single };
   return MODE[S.modeId];
 }
@@ -543,7 +545,7 @@ function applyMode() {
   if (S.layer) S.old.push(S.layer);
   S.layer = layer; S.info = info;
   map.getLayers().insertAt(map.getLayers().getLength() - 1, layer);          // under the pins, over the previous view
-  setStatus('Reading ' + (spec.kind === 'scl' ? 'the classification layer' : info.order.join(' + ')) + ' from the archive\u2026');
+  setStatus('Reading ' + (spec.kind === 'scl' ? 'the classification layer' : info.order.join(' + ')) + ' from the archive');
   // keep the previous picture underneath until the new one has drawn
   const settle = () => {
     if (gen !== S.gen) return;
@@ -574,9 +576,9 @@ function autoStretch() {
   const info = S.info;
   if (!info || !S.layer || info.kind === 'index' || info.kind === 'scl') return;
   const size = map.getSize(); if (!size) return;
-  const n = info.order.length, vals = [];
+  const n = info.order.length, vals = [], x0 = openPadding()[3];
   for (let gy = 0; gy < 26; gy++) for (let gx = 0; gx < 38; gx++) {
-    const d = S.layer.getData([(gx + 0.5) / 38 * size[0], (gy + 0.5) / 26 * size[1]]);
+    const d = S.layer.getData([x0 + (gx + 0.5) / 38 * (size[0] - x0), (gy + 0.5) / 26 * size[1]]);
     if (!d || !d[n]) continue;
     for (let i = 0; i < n; i++) vals.push(d[i] * S.scale + S.offset);
   }
@@ -592,23 +594,26 @@ function autoStretch() {
 
 /* ================= panel rendering ================= */
 function renderPlace() {
+  if (!S.item) return;
   const g = S.guess.active, p = S.place, ll = S.lonlat;
-  $('#place-kicker').textContent = g ? 'Mystery drop' : 'You are over';
-  $('#place-name').textContent = g ? 'Where on Earth is this?' : (p.name || fmtLL(ll));
-  const country = countryAt(ll);
-  $('#place-region').textContent = g ? 'Location hidden' : (p.name ? p.region + '  ·  ' + fmtLL(ll) : (country || 'Open coordinates'));
-  $('#place-blurb').textContent = g ? 'Read the landscape. Switch views for clues, then click the corner map to place your guess.' : (p.blurb || '');
+  const country = countryAt(ll), q = S.item.properties, when = new Date(q.datetime);
+  $('#place-kicker').textContent = fmtDate(when) + ', ' + fmtTime(when);
+  $('#place-ll').textContent = g ? '' : fmtLL(ll);
+  $('#place-name').textContent = g ? 'Location hidden' : (p.name || country || fmtLL(ll));
+  const meta = $('#meta'); meta.textContent = '';
+  for (const [k, v] of [['Region', !g && p.name ? p.region : null], ['Cloud', q['eo:cloud_cover'] != null ? q['eo:cloud_cover'].toFixed(1) + '%' : null], ['View', currentSpec().name]]) if (v) meta.append(h('span', { 'data-k': k }, h('b', {}, k), v));
+  $('#place-blurb').textContent = g ? 'Switch views for clues, then click the locator map to set a guess.' : (p.blurb || '');
   $('#place-blurb').hidden = !g && !p.blurb;
   const tm = $('#try-mode');
   tm.hidden = g || !p.mode || p.mode === S.modeId || p.mode === 'true';
-  if (!tm.hidden) tm.textContent = 'Switch to ' + MODE[p.mode].name + ' for this one';
+  if (!tm.hidden) tm.textContent = 'Suggested view: ' + MODE[p.mode].name;
   $('#guess-box').hidden = !g;
   if (g) {
-    $('#guess-text').textContent = S.guess.ll ? 'Guess placed at ' + fmtLL(S.guess.ll) + '. Click again to move it.' : 'No guess yet. Click the corner map.';
-    $('#btn-reveal').textContent = S.guess.ll ? 'Reveal' : 'Give up and reveal';
+    $('#guess-text').textContent = S.guess.ll ? 'Guess set at ' + fmtLL(S.guess.ll) + '. Click the locator map again to move it.' : 'No guess yet. Click the locator map to set one.';
+    $('#btn-reveal').textContent = S.guess.ll ? 'Show the distance' : 'Show the location';
   }
   $('#scene').hidden = g;
-  $('#mini-label').textContent = g ? 'Place your guess' : (country || '');
+  $('#mini-label').textContent = g ? 'Set a guess' : (country || 'Open water');
 }
 
 function renderDates() {
@@ -627,9 +632,9 @@ function renderScene() {
   const solar = new Date(d.getTime() + S.lonlat[0] / 15 * 3600e3);
   const hhmm = x => String(x.getUTCHours()).padStart(2, '0') + ':' + String(x.getUTCMinutes()).padStart(2, '0');
   const rows = [
-    ['Acquired', fmtDate(d) + ', ' + hhmm(d) + ' UTC (about ' + hhmm(solar) + ' local solar time)'],
+    ['Acquired', fmtDate(d) + ', ' + hhmm(d) + ' UTC, about ' + hhmm(solar) + ' local solar time'],
     ['Satellite', (p.platform || '').replace('sentinel-', 'Sentinel-').replace(/[abc]$/, s => s.toUpperCase()) + ', MSI'],
-    ['MGRS tile', (p['grid:code'] || '').replace('MGRS-', '') + '  ·  ' + S.proj],
+    ['MGRS tile', (p['grid:code'] || '').replace('MGRS-', '') + ', ' + S.proj],
     ['Cloud cover', p['eo:cloud_cover'] != null ? p['eo:cloud_cover'].toFixed(1) + '%' : 'not reported'],
     ['Sun', p['view:sun_elevation'] != null ? p['view:sun_elevation'].toFixed(1) + '° above the horizon, azimuth ' + p['view:sun_azimuth'].toFixed(0) + '°' : 'not reported'],
     ['Processing', 'L2A surface reflectance, baseline ' + (p['s2:processing_baseline'] || '?')],
@@ -643,7 +648,7 @@ function renderScene() {
     ['Cloud', p['eo:cloud_cover'], '#9aa3ab'],
   ].filter(x => x[1] != null && x[1] >= 0.5);
   const sum = parts.reduce((s, x) => s + x[1], 0);
-  if (sum < 99.5 && parts.length) parts.push(['Other', 100 - sum, '#3a4650']);
+  if (sum < 99.5 && parts.length) parts.push(['Other', 100 - sum, '#4a5687']);
   const bar = $('#cover'), key = $('#cover-key'); bar.textContent = ''; key.textContent = '';
   bar.hidden = key.hidden = !parts.length;
   for (const [name, v, c] of parts) {
@@ -661,9 +666,10 @@ function renderModes() {
     (m.kind === 'rgb' ? rgb : idx).append(b);
   }
   const spec = currentSpec();
+  const vm = $('#meta [data-k=View]'); if (vm) vm.lastChild.textContent = spec.name;
   $('#mode-note').textContent = spec.note || (spec.kind === 'gray'
-    ? BAND[S.single].name + ', centred at ' + BAND[S.single].nm + ' nm, ' + BAND[S.single].res + ' m pixels.'
-    : 'Your own combination. Pick a channel below, then a band.');
+    ? BAND[S.single].name + ', centered at ' + BAND[S.single].nm + ' nm, ' + BAND[S.single].res + ' m pixels.'
+    : 'A custom composite. Choose a channel below, then a band.');
   // band grid, tagged with the role each band plays in the current view
   const role = {};
   if (spec.kind === 'rgb') ['r', 'g', 'b'].forEach((c, i) => { (role[spec.bands[i]] = role[spec.bands[i]] || []).push(c); });
@@ -678,11 +684,11 @@ function renderModes() {
   const rec = $('#recipe'); rec.textContent = '';
   if (spec.kind === 'rgb') {
     ['r', 'g', 'b'].forEach((c, i) => rec.append(h('button', { class: 'slot ' + c, 'aria-pressed': String(S.armed === i), title: 'Change the band on this channel', onclick: () => armSlot(i) }, h('b', {}, c.toUpperCase()), spec.bands[i])));
-    rec.append(S.armed != null ? 'now pick a band' : 'click a channel to swap its band');
+    rec.append(S.armed != null ? 'Now choose a band' : 'Click a channel to change its band');
   } else if (spec.kind === 'index') {
     rec.append('(' + spec.a + ' − ' + spec.b + ') / (' + spec.a + ' + ' + spec.b + ')');
   } else if (spec.kind === 'gray') {
-    rec.append(h('button', { class: 'btn small', onclick: () => { S.armed = 0; S.modeId = 'custom'; applyMode(); } }, 'Build an RGB mix instead'));
+    rec.append(h('button', { class: 'btn small', onclick: () => { S.armed = 0; S.modeId = 'custom'; applyMode(); } }, 'Build a composite'));
   } else {
     rec.append('Classified by Sen2Cor at 20 m');
   }
@@ -737,7 +743,7 @@ function scheduleViewbox() { if (!boxQueued) { boxQueued = true; requestAnimatio
 function renderViewbox(hold) {
   if (!S.proj || S.guess.active) return setMark('viewbox', null);
   const size = map.getSize(); if (!size) return;
-  const g = ol.geom.Polygon.fromExtent(map.getView().calculateExtent(size)).transform(S.proj, 'EPSG:3857');
+  const g = ol.geom.Polygon.fromExtent(map.getView().calculateExtent()).transform(S.proj, 'EPSG:3857');
   setMark('viewbox', g);
   if (S.follow && !hold) followMain(g.getExtent());
 }
@@ -793,7 +799,7 @@ mini.on('singleclick', e => {
 });
 $('#mini-size').addEventListener('click', () => {
   const big = $('#mini').classList.toggle('big');
-  $('#mini-size').textContent = big ? '⤡' : '⤢';
+  $('#mini-size').textContent = big ? 'Shrink' : 'Enlarge';
   setTimeout(() => { mini.updateSize(); renderViewbox(); }, 260);
 });
 function reveal() {
@@ -807,7 +813,7 @@ function reveal() {
     const line = new ol.geom.LineString([guess, S.lonlat]); line.transform('EPSG:4326', 'EPSG:3857');
     setMark('line', line);
     mini.getView().fit(line.getExtent(), { padding: [34, 24, 24, 24], maxZoom: 6, duration: 900 });
-    toast('Your guess was ' + (km < 10 ? km.toFixed(1) : Math.round(km).toLocaleString('en-US')) + ' km away.', true);
+    toast('The guess was ' + (km < 10 ? km.toFixed(1) : Math.round(km).toLocaleString('en-US')) + ' km from the place.', true);
   }
 }
 $('#btn-reveal').addEventListener('click', reveal);
@@ -859,8 +865,8 @@ map.on('singleclick', async e => {
     const dn = await Promise.all(BANDS.map(b => item.assets[b.key] ? readPixel(item.assets[b.key].href, xy) : null));
     pin.values = dn.map(v => (v == null || v === 0) ? null : v * S.scale + S.offset);
     if (item.assets.scl) pin.scl = await readPixel(item.assets.scl.href, xy).catch(() => null);
-    if (pin.values.every(v => v == null)) pin.error = 'no data here';
-  } catch (err) { pin.error = 'could not read the bands'; }
+    if (pin.values.every(v => v == null)) pin.error = 'No data at this pixel';
+  } catch (err) { pin.error = 'The bands could not be read'; }
   renderProbe();
 });
 function removePin(id) {
@@ -885,28 +891,28 @@ function renderProbe() {
     svg.push('<rect x="' + a.toFixed(1) + '" y="' + m.t + '" width="' + Math.max(1.5, z - a).toFixed(1) + '" height="' + (H - m.t - m.b) + '" fill="' + b.c + '" opacity="0.2"/>');
   }
   for (const t of [0, top / 2, top]) {
-    svg.push('<line x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + Y(t) + '" y2="' + Y(t) + '" stroke="#27333e" stroke-width="1"/>');
+    svg.push('<line x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + Y(t) + '" y2="' + Y(t) + '" stroke="rgba(255,255,255,.1)" stroke-width="1"/>');
     svg.push('<text x="' + (m.l - 5) + '" y="' + (Y(t) + 3) + '" text-anchor="end">' + t.toFixed(t === top / 2 && (top * 5) % 1 ? 2 : 1) + '</text>');
   }
   for (const t of [500, 700, 1000, 1600, 2200]) {
-    svg.push('<line x1="' + X(t) + '" x2="' + X(t) + '" y1="' + (H - m.b) + '" y2="' + (H - m.b + 4) + '" stroke="#5f6b77" stroke-width="1"/>');
+    svg.push('<line x1="' + X(t) + '" x2="' + X(t) + '" y1="' + (H - m.b) + '" y2="' + (H - m.b + 4) + '" stroke="#6f7aa3" stroke-width="1"/>');
     svg.push('<text x="' + X(t) + '" y="' + (H - 8) + '" text-anchor="middle">' + t + '</text>');
   }
   for (const [id, dx] of [['B02', 0], ['B04', 0], ['B08', 0], ['B11', 0], ['B12', 0]]) svg.push('<text x="' + (X(BAND[id].nm) + dx) + '" y="11" text-anchor="middle">' + id + '</text>');
-  if (!S.pins.length) svg.push('<text x="' + (m.l + (W - m.l - m.r) / 2) + '" y="' + (H / 2 + 4) + '" text-anchor="middle" style="font-size:11px">no samples yet</text>');
+  if (!S.pins.length) svg.push('<text x="' + (m.l + (W - m.l - m.r) / 2) + '" y="' + (H / 2 + 4) + '" text-anchor="middle" style="font-size:12.5px">No pixel chosen yet</text>');
   for (const p of S.pins) {
     if (!p.values) continue;
     const c = PIN_COLORS[p.slot];
     const pts = BANDS.map((b, i) => p.values[i] == null ? null : [X(b.nm), Y(p.values[i]), b, p.values[i]]).filter(Boolean);
-    svg.push('<polyline fill="none" stroke="' + c + '" stroke-width="1.6" points="' + pts.map(q => q[0].toFixed(1) + ',' + q[1].toFixed(1)).join(' ') + '"/>');
-    for (const q of pts) svg.push('<circle cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="2.6" fill="' + c + '" stroke="#05080b" stroke-width="1"><title>' + q[2].id + ' (' + q[2].nm + ' nm): ' + q[3].toFixed(4) + '</title></circle>');
+    svg.push('<polyline fill="none" stroke="' + c + '" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" points="' + pts.map(q => q[0].toFixed(1) + ',' + q[1].toFixed(1)).join(' ') + '"/>');
+    for (const q of pts) svg.push('<circle cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="2.6" fill="' + c + '" stroke="#050817" stroke-width="1"><title>' + q[2].id + ' (' + q[2].nm + ' nm): ' + q[3].toFixed(4) + '</title></circle>');
   }
   $('#chart').innerHTML = svg.join('');
   const list = $('#pins'); list.textContent = '';
   for (const p of S.pins) {
-    const what = p.error ? p.error : !p.values ? 'reading 12 bands…' : (S.guess.active ? '' : fmtLL(p.ll) + '  ') + (p.scl != null && SCL[p.scl] ? '· ' + SCL[p.scl][0] : '');
+    const what = p.error ? p.error : !p.values ? 'Reading 12 bands' : [S.guess.active ? null : fmtLL(p.ll), p.scl != null && SCL[p.scl] ? SCL[p.scl][0].toLowerCase() : null].filter(Boolean).join(', ');
     list.append(h('li', {}, h('span', { class: 'dot', style: '--c:' + PIN_COLORS[p.slot] }, 'ABC'[p.slot]), h('span', { class: 'what', title: what }, what),
-      h('button', { title: 'Remove this sample', 'aria-label': 'Remove sample ' + 'ABC'[p.slot], onclick: () => removePin(p.id) }, '✕')));
+      h('button', { title: 'Remove this sample', 'aria-label': 'Remove sample ' + 'ABC'[p.slot], onclick: () => removePin(p.id) }, 'Remove')));
   }
   $('#probe-hint').hidden = S.pins.length > 0;
 }
@@ -970,7 +976,7 @@ async function makeGif(full) {
   let ext = S.extent.slice(), W, H;
   if (full) { W = H = 687; }                                                        // the size of the coarsest stored overview
   else {
-    const v = map.getView().calculateExtent(map.getSize());
+    const v = map.getView().calculateExtent();                                    // the open part of the picture, without what the panel covers
     ext = [Math.max(v[0], ext[0]), Math.max(v[1], ext[1]), Math.min(v[2], ext[2]), Math.min(v[3], ext[3])];
     if (ext[2] - ext[0] < 100 || ext[3] - ext[1] < 100) { toast('The view is outside the scene. Pan back over the image first.'); return; }
     const finest = spec.kind === 'scl' ? 20 : Math.min(...specBands(spec).map(id => BAND[id].res));
@@ -979,13 +985,15 @@ async function makeGif(full) {
   }
   gifBusy = true; $('#gif-view').disabled = $('#gif-full').disabled = true;
   try {
-    setStatus('Loading the GIF encoder\u2026');
+    setStatus('Loading the GIF encoder');
     const { GIFEncoder, quantize, applyPalette } = await import(CFG.gifLib);
     const passes = [...S.items].reverse();                                           // oldest first
     const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
     const ctx = cv.getContext('2d', { willReadFrequently: true }), image = ctx.createImageData(W, H);
+    const plate = (x, y, w, hgt) => { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, hgt, Math.round(W / 90)); else ctx.rect(x, y, w, hgt); ctx.fill(); };
+    await Promise.all(['400 20px Jost', '500 20px Jost'].map(f => document.fonts.load(f))).catch(() => {});     // canvas text needs the font loaded first
     const gif = GIFEncoder(), fs = Math.max(13, Math.round(W / 36));
-    const caption = (hidden || !S.place.name ? '' : S.place.name + '  \u00b7  ') + spec.name;
+    const caption = (hidden || !S.place.name ? '' : S.place.name + ', ') + spec.name;
     for (let i = 0; i < passes.length; i++) {
       if (token !== S.dropToken) return;                                             // a new drop started; abandon quietly
       setStatus('Building GIF: pass ' + (i + 1) + ' of ' + passes.length);
@@ -995,18 +1003,18 @@ async function makeGif(full) {
       ctx.putImageData(image, 0, 0);
       // burn in the date so the animation explains itself
       const date = fmtDate(new Date(it.properties.datetime));
-      ctx.font = '600 ' + fs + 'px "Barlow Condensed", "Arial Narrow", Arial, sans-serif';
+      ctx.font = '500 ' + fs + 'px Jost, sans-serif';
       const tw = Math.max(ctx.measureText(date).width, 0), pad = Math.round(fs * 0.45);
-      ctx.font = '400 ' + Math.round(fs * 0.62) + 'px "Barlow Semi Condensed", Arial, sans-serif';
+      ctx.font = '400 ' + Math.round(fs * 0.66) + 'px Jost, sans-serif';
       const cw = ctx.measureText(caption).width, bw = Math.max(tw, cw) + pad * 2, bh = fs * 1.85 + pad;
-      ctx.fillStyle = 'rgba(5,8,11,.72)'; ctx.fillRect(pad, H - pad - bh, bw, bh);
-      ctx.fillStyle = '#e7e4db'; ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = 'rgba(14,22,51,.8)'; plate(pad, H - pad - bh, bw, bh);
+      ctx.fillStyle = '#a8b2d6'; ctx.textBaseline = 'alphabetic';
       ctx.fillText(caption, pad * 2, H - pad * 1.9);
-      ctx.font = '600 ' + fs + 'px "Barlow Condensed", "Arial Narrow", Arial, sans-serif';
-      ctx.fillStyle = '#ffb547'; ctx.fillText(date, pad * 2, H - pad * 1.9 - fs * 0.78);
-      ctx.font = '400 ' + Math.max(9, Math.round(fs * 0.5)) + 'px Arial, sans-serif'; ctx.textAlign = 'right';
-      ctx.fillStyle = 'rgba(5,8,11,.6)'; ctx.fillRect(W - pad - ctx.measureText('Copernicus Sentinel-2').width - pad, H - pad - fs * 0.85, ctx.measureText('Copernicus Sentinel-2').width + pad, fs * 0.85);
-      ctx.fillStyle = '#e7e4db'; ctx.fillText('Copernicus Sentinel-2', W - pad * 1.5, H - pad - fs * 0.22); ctx.textAlign = 'left';
+      ctx.font = '500 ' + fs + 'px Jost, sans-serif';
+      ctx.fillStyle = '#f3f6ff'; ctx.fillText(date, pad * 2, H - pad * 1.9 - fs * 0.78);
+      ctx.font = '400 ' + Math.max(9, Math.round(fs * 0.5)) + 'px Jost, sans-serif'; ctx.textAlign = 'right';
+      ctx.fillStyle = 'rgba(14,22,51,.72)'; plate(W - pad - ctx.measureText('Copernicus Sentinel-2').width - pad, H - pad - fs * 0.85, ctx.measureText('Copernicus Sentinel-2').width + pad, fs * 0.85);
+      ctx.fillStyle = '#f3f6ff'; ctx.fillText('Copernicus Sentinel-2', W - pad * 1.5, H - pad - fs * 0.22); ctx.textAlign = 'left';
       const px = ctx.getImageData(0, 0, W, H).data, palette = quantize(px, 256);
       gif.writeFrame(applyPalette(px, palette), W, H, { palette, delay: i === passes.length - 1 ? CFG.gifFrameMs * 2.5 : CFG.gifFrameMs });
       await new Promise(r => setTimeout(r, 0));                                      // keep the page responsive
@@ -1021,7 +1029,7 @@ async function makeGif(full) {
     $('#gif-img').src = gifUrl;
     $('#gif-save').href = gifUrl;
     $('#gif-save').download = 'sentinel-' + where + '-' + slug(spec.name) + '-' + d0 + '_' + d1 + (full ? '-full' : '') + '.gif';
-    $('#gif-info').textContent = passes.length + ' passes, ' + d0 + ' to ' + d1 + '  \u00b7  ' + W + ' \u00d7 ' + H + ' px at about ' + Math.round((ext[2] - ext[0]) / W) + ' m per pixel  \u00b7  ' + (bytes.length / 1048576).toFixed(1) + ' MB';
+    $('#gif-info').textContent = passes.length + ' passes, ' + d0 + ' to ' + d1 + ', ' + W + ' \u00d7 ' + H + ' px at about ' + Math.round((ext[2] - ext[0]) / W) + ' m per pixel, ' + (bytes.length / 1048576).toFixed(1) + ' MB';
     $('#gif-modal').hidden = false;
     window.sentinelDrop.lastGif = blob;
   } catch (err) {
@@ -1038,7 +1046,7 @@ $('#gif-modal').addEventListener('click', e => { if (e.target.id === 'gif-modal'
 
 /* ================= wiring ================= */
 map.on('moveend', scheduleViewbox);
-map.on('change:size', scheduleViewbox);
+map.on('change:size', () => { if (S.proj) map.getView().padding = openPadding(); scheduleViewbox(); });
 map.on('loadstart', () => $('#load').classList.add('on'));
 map.on('loadend', () => $('#load').classList.remove('on'));
 $('#btn-drop').addEventListener('click', dropCurated);
@@ -1065,6 +1073,7 @@ document.addEventListener('keydown', e => {
   else if (/^[1-7]$/.test(e.key)) setMode(MODES.filter(m => m.kind === 'rgb')[+e.key - 1].id);
 });
 
+if (/Chrome\//.test(navigator.userAgent) && !/[?&]flat\b/.test(location.search)) document.body.classList.add('refract');   // glass that bends what is behind it; add ?flat to turn it off
 renderModes(); renderStretch(); renderProbe();
 window.sentinelDrop = { S, map, mini, dropAt };            // handy from the console
 const start = (location.hash.match(/-?\d+(?:\.\d+)?/g) || []).map(Number);

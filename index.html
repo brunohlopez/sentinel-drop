@@ -4,63 +4,101 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sentinel Drop</title>
-<meta name="description" content="Drop anywhere on Earth and explore live Sentinel-2 L2A imagery: band composites, spectral indices, a 12-band spectral probe, pass-by-pass GIFs and a guess-the-place game.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Barlow+Semi+Condensed:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<meta name="description" content="Recent Sentinel-2 passes over any place on land: band composites, spectral indices, a 12-band pixel spectrum and GIFs of every pass.">
+<link rel="preload" href="fonts/jost-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/jost-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/jost-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ol@10.7.2/ol.css">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <!-- a soft lens for the glass panels: what passes beneath them bends a little, like thick glass -->
+  <filter id="lg-lens" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.006 0.009" numOctaves="2" seed="11" result="noise"/>
+    <feGaussianBlur in="noise" stdDeviation="3" result="soft"/>
+    <feDisplacementMap in="SourceGraphic" in2="soft" scale="24" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+  <linearGradient id="spectrum-mark" x1="0" x2="1">
+    <stop offset="0" stop-color="#5b4dff"/><stop offset=".22" stop-color="#3d7dff"/><stop offset=".42" stop-color="#2fd08a"/>
+    <stop offset=".62" stop-color="#ffd23f"/><stop offset=".82" stop-color="#ff5a44"/><stop offset="1" stop-color="#8c1d45"/>
+  </linearGradient>
+</svg>
 <div id="app">
-  <aside id="panel">
-    <header class="brand">
-      <svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true"><circle cx="19" cy="19" r="9.5" fill="none" stroke="#27333e" stroke-width="1.5"/><ellipse cx="19" cy="19" rx="17" ry="6.2" fill="none" stroke="#5f6b77" stroke-width="1.2" transform="rotate(-32 19 19)"/><circle cx="19" cy="19" r="2.6" fill="#ffb547"/><rect x="29.2" y="6.2" width="5" height="3.2" fill="#e7e4db" transform="rotate(-32 31.7 7.8)"/></svg>
-      <div><h1>Sentinel Drop</h1><p>Sentinel-2 L2A, read straight from the open archive</p></div>
+  <main id="stage">
+    <div id="map"></div>
+    <div id="shade"></div>
+    <div id="load"></div>
+
+    <header class="glass" id="brand">
+      <svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.2" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="5.4" y="10.6" width="13.2" height="2.8" rx="1.4" fill="url(#spectrum-mark)"/></svg>
+      <span>Sentinel Drop</span><small>One place, 12 bands</small>
     </header>
 
-    <section id="place">
-      <p class="kicker" id="place-kicker">Finding a place to land</p>
-      <h2 id="place-name">&nbsp;</h2>
-      <p id="place-region">&nbsp;</p>
+    <div id="title">
+      <p id="when"><span id="place-kicker">Finding a clear pass</span><span id="place-ll"></span></p>
+      <h1 id="place-name">&nbsp;</h1>
       <p id="place-blurb"></p>
-      <button class="btn link" id="try-mode" hidden></button>
-      <div id="guess-box" hidden>
-        <p id="guess-text"></p>
-        <div class="row"><button class="btn small" id="btn-reveal">Reveal</button></div>
+      <p id="meta"></p>
+    </div>
+    <p id="credit">Contains modified Copernicus Sentinel data, processed by ESA; scene catalog and files by Element 84 on AWS; locator map Sentinel-2 cloudless 2020 by EOX; borders by Natural Earth</p>
+
+    <div class="glass" id="status" hidden></div>
+    <div class="glass" id="keys"><span><kbd>Space</kbd>new place</span><span><kbd>1</kbd>to <kbd>7</kbd>composites</span><span><kbd>[</kbd><kbd>]</kbd>older, newer pass</span></div>
+    <div class="glass" id="readout" hidden></div>
+    <div class="glass" id="mini">
+      <div id="mini-bar"><span id="mini-label"></span><span class="btns"><button class="btn" id="mini-follow" aria-pressed="true" title="Keep the locator centered on the main picture">Follow</button><button class="btn" id="mini-size" title="Make the locator larger or smaller">Enlarge</button></span></div>
+      <div id="mini-map"></div>
+    </div>
+    <div id="toasts"></div>
+    <div id="gif-modal" hidden>
+      <div class="gif-card glass" role="dialog" aria-label="Animated passes">
+        <img id="gif-img" alt="Animation of the listed passes">
+        <p id="gif-info"></p>
+        <div class="row"><a class="btn primary" id="gif-save" download>Save GIF</a><button class="btn" id="gif-close">Close</button></div>
       </div>
+    </div>
+  </main>
+
+  <aside class="glass" id="panel"><div id="panel-body">
+    <section id="place">
       <div class="row">
-        <button class="btn primary" id="btn-drop">Drop me somewhere</button>
-        <button class="btn" id="btn-wild" title="A random point on land, anywhere">Wild drop</button>
+        <button class="btn primary" id="btn-drop" title="A listed place (Space)">New place</button>
+        <button class="btn" id="btn-wild" title="A random point on land">Random land</button>
       </div>
       <form id="goto" autocomplete="off">
-        <input id="goto-input" aria-label="Go to latitude, longitude" placeholder="lat, lon   e.g. 37.77, -122.42">
+        <input id="goto-input" aria-label="Go to latitude, longitude" placeholder="Latitude, longitude">
         <button class="btn" type="submit">Go</button>
       </form>
-      <label class="switch"><input type="checkbox" id="guess-toggle"><span>Guess first. Hide the location on the next drop until I place a guess on the corner map.</span></label>
+      <button class="btn" id="try-mode" hidden></button>
+      <div id="guess-box" hidden>
+        <p id="guess-text"></p>
+        <div class="row"><button class="btn small" id="btn-reveal">Show the location</button></div>
+      </div>
+      <label class="switch"><input type="checkbox" id="guess-toggle"><span>Guess the next place: its name stays hidden until a guess is set on the locator map</span></label>
     </section>
 
     <section id="pass">
-      <h3>Passes <small id="pass-note"></small></h3>
+      <h2>Passes <small id="pass-note"></small></h2>
       <div id="dates"></div>
       <div class="row" id="gif-row" hidden>
         <button class="btn small" id="gif-view" title="Animate every listed pass over the area on screen">GIF of this view</button>
         <button class="btn small" id="gif-full" title="Animate every listed pass over the whole 110 km scene">GIF of full scene</button>
       </div>
-      <p class="hint" id="gif-note" hidden>Plays every pass above, oldest first, in the current view and stretch.</p>
+      <p class="hint" id="gif-note" hidden>Every pass above, oldest first, in the current view and stretch.</p>
     </section>
 
     <section id="view">
-      <h3>View</h3>
+      <h2>View</h2>
       <div class="group"><span>Band composites</span><div class="chips" id="chips-rgb"></div></div>
       <div class="group"><span>Indices and classes</span><div class="chips" id="chips-idx"></div></div>
       <p id="mode-note"></p>
-      <div class="group"><span>MSI bands by wavelength (nm). Click one to view it alone.</span><div id="bands"></div></div>
+      <div class="group"><span>Bands by wavelength in nm. Click one to see it alone.</span><div id="bands"></div></div>
       <div id="recipe"></div>
     </section>
 
     <section id="stretch">
-      <h3>Stretch <button class="btn small" id="btn-auto" aria-pressed="true" title="Fit the stretch to what is on screen">Auto</button></h3>
+      <h2>Stretch <button class="btn small" id="btn-auto" aria-pressed="true" title="Fit the stretch to what is on screen">Auto</button></h2>
       <div id="sliders">
         <label class="slider">Black point<input type="range" id="s-lo" min="0" max="0.5" step="0.005" value="0"><output id="o-lo"></output></label>
         <label class="slider">White point<input type="range" id="s-hi" min="0.04" max="1.3" step="0.005" value="0.3"><output id="o-hi"></output></label>
@@ -70,44 +108,19 @@
     </section>
 
     <section id="probe">
-      <h3>Spectral probe <small>reflectance vs nm</small></h3>
+      <h2>Pixel spectrum <small>Reflectance by wavelength, nm</small></h2>
       <svg id="chart" viewBox="0 0 312 184" role="img" aria-label="Reflectance by wavelength for sampled pixels"></svg>
       <ul id="pins"></ul>
-      <p class="hint" id="probe-hint">Click the image to read one pixel across all twelve bands. Up to three samples stay pinned for comparison.</p>
+      <p class="hint" id="probe-hint">Click the picture to read one pixel in all 12 bands. Up to three pixels can be compared.</p>
     </section>
 
     <section id="scene">
-      <h3>Scene</h3>
+      <h2>Scene</h2>
       <dl id="scene-dl"></dl>
       <div id="cover"></div>
       <div id="cover-key"></div>
     </section>
-
-    <footer>
-      <span>Contains modified Copernicus Sentinel data, served as cloud-optimized GeoTIFFs by Earth Search (Element 84) on AWS Open Data.</span>
-      <span>Corner map: Sentinel-2 cloudless by EOX (s2maps.eu). Borders: Natural Earth.</span>
-    </footer>
-  </aside>
-
-  <main id="stage">
-    <div id="map"></div>
-    <div id="load"></div>
-    <div id="status" hidden></div>
-    <div id="keys"><kbd>Space</kbd> new drop &nbsp; <kbd>1</kbd>–<kbd>7</kbd> composites &nbsp; <kbd>[</kbd> <kbd>]</kbd> passes</div>
-    <div id="readout" hidden></div>
-    <div id="mini">
-      <div id="mini-map"></div>
-      <div id="mini-bar"><span id="mini-label"></span><span class="btns"><button id="mini-follow" aria-pressed="true" title="Zoom the locator with the main map" aria-label="Zoom the locator with the main map">◎</button><button id="mini-size" title="Enlarge the locator map" aria-label="Enlarge the locator map">⤢</button></span></div>
-    </div>
-    <div id="toasts"></div>
-    <div id="gif-modal" hidden>
-      <div class="gif-card" role="dialog" aria-label="Animated passes">
-        <img id="gif-img" alt="Animation of the listed passes">
-        <p id="gif-info"></p>
-        <div class="row"><a class="btn primary" id="gif-save" download>Save GIF</a><button class="btn" id="gif-close">Close</button></div>
-      </div>
-    </div>
-  </main>
+  </div></aside>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/ol@10.7.2/dist/ol.js"></script>
