@@ -2,7 +2,9 @@
 
 **[Live demo → brunohlopez.github.io/sentinel-drop](https://brunohlopez.github.io/sentinel-drop/)**
 
-![Sentinel Drop: instrument panel on the left, Sentinel-2 imagery on the right](docs/screenshot.jpg)
+![Ten Sentinel-2 passes over center-pivot farms in Wadi As-Sirhan, Saudi Arabia, from October to December 2026](docs/timelapse.gif)
+
+*A GIF made in Sentinel Drop: ten passes over center-pivot farms in Wadi As-Sirhan, Saudi Arabia.*
 
 Drop anywhere on Earth and explore **live Sentinel-2 L2A imagery** band by band, straight from the open archive. No server, no API keys, no build step: it is one static page.
 

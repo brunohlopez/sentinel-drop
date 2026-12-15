@@ -994,6 +994,7 @@ async function makeGif(full) {
     await Promise.all(['400 20px Jost', '500 20px Jost'].map(f => document.fonts.load(f))).catch(() => {});     // canvas text needs the font loaded first
     const gif = GIFEncoder(), fs = Math.max(13, Math.round(W / 36));
     const caption = (hidden || !S.place.name ? '' : S.place.name + ', ') + spec.name;
+    const credit = 'Contains modified Copernicus Sentinel data ' + [...new Set(passes.map(p => p.properties.datetime.slice(0, 4)))].join(', ');
     for (let i = 0; i < passes.length; i++) {
       if (token !== S.dropToken) return;                                             // a new drop started; abandon quietly
       setStatus('Building GIF: pass ' + (i + 1) + ' of ' + passes.length);
@@ -1013,8 +1014,10 @@ async function makeGif(full) {
       ctx.font = '500 ' + fs + 'px Jost, sans-serif';
       ctx.fillStyle = '#f3f6ff'; ctx.fillText(date, pad * 2, H - pad * 1.9 - fs * 0.78);
       ctx.font = '400 ' + Math.max(9, Math.round(fs * 0.5)) + 'px Jost, sans-serif'; ctx.textAlign = 'right';
-      ctx.fillStyle = 'rgba(14,22,51,.72)'; plate(W - pad - ctx.measureText('Copernicus Sentinel-2').width - pad, H - pad - fs * 0.85, ctx.measureText('Copernicus Sentinel-2').width + pad, fs * 0.85);
-      ctx.fillStyle = '#f3f6ff'; ctx.fillText('Copernicus Sentinel-2', W - pad * 1.5, H - pad - fs * 0.22); ctx.textAlign = 'left';
+      const kw = ctx.measureText(credit).width + pad, kh = fs * 0.85;
+      const ky = bw + kw + pad * 3 > W ? pad : H - pad - kh;                           // beside the date where it fits, otherwise top right
+      ctx.fillStyle = 'rgba(14,22,51,.72)'; plate(W - pad - kw, ky, kw, kh);
+      ctx.fillStyle = '#f3f6ff'; ctx.fillText(credit, W - pad * 1.5, ky + kh - fs * 0.22); ctx.textAlign = 'left';
       const px = ctx.getImageData(0, 0, W, H).data, palette = quantize(px, 256);
       gif.writeFrame(applyPalette(px, palette), W, H, { palette, delay: i === passes.length - 1 ? CFG.gifFrameMs * 2.5 : CFG.gifFrameMs });
       await new Promise(r => setTimeout(r, 0));                                      // keep the page responsive
